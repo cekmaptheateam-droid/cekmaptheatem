@@ -220,6 +220,7 @@ async function load() {
     else if (res.stale) say('Sheet penyaluran (SIMELON) untuk tanggal ini tidak ditemukan, jadi penyaluran memakai data hari ini. Sheet terkait yang terdeteksi: ' + ((res.sheets || []).slice(0, 15).join(', ') || 'tidak ada') + '.', true);
     else if (miss) say(`Kolom jadwal untuk ${miss} tanggal tidak ditemukan di baris 3 MASTER_SA.`, true);
     else if (res.trxDays === 0) say('Kolom tanggal bulan ini tidak ditemukan di CEK_MAP, jadi TRX MAP memakai kolom ke-37.', true);
+    else if (res.simDays === 0) say('Kolom tanggal bulan ini tidak ditemukan di SIMELON HARI INI, jadi penyaluran memakai kolom AH.', true);
     else say('');
     render();
   } catch (e) { say('Gagal memuat data: ' + e.message + '. Cek URL Web App dan akses "Anyone".', true); }

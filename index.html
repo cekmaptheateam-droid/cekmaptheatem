@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Persentase MAP</title>
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--ink:#14231c;--mute:#5d6b64;--line:#d5ddd9;--head:#0f3d2e;--headink:#fff;--accent:#0f3d2e}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1512;--card:#17201b;--ink:#e6efe9;--mute:#97a69d;--line:#2b3a32;--head:#1f5a44;--accent:#6fcf9f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "IBM Plex Sans","Segoe UI",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;padding:16px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:20px;font-weight:600;flex:1 1 220px}
+label{display:flex;flex-direction:column;gap:4px;color:var(--mute);font-size:12px}
+select,input{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);min-width:150px}
+select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#msg{padding:10px 20px;color:var(--mute)}
+.wrap{overflow:auto;max-height:calc(100vh - 130px);margin:12px 20px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+table{border-collapse:separate;border-spacing:0;width:100%;white-space:nowrap}
+th{position:sticky;top:0;z-index:2;background:var(--head);color:var(--headink);font-weight:600;font-size:12px;padding:8px 10px;text-align:center;white-space:normal;min-width:72px}
+td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:right}
+td.l,th.l{text-align:left}
+tbody tr:hover td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.sticky{position:sticky;left:0;background:var(--card);z-index:1}
+th.sticky{z-index:3;background:var(--head)}
+tfoot td{position:sticky;bottom:0;background:var(--card);font-weight:600;border-top:2px solid var(--head)}
+.badge{background:#1565c0;color:#fff;border-radius:4px;padding:1px 6px;font-size:11px}
+.dim{color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Rekap persentase Merchantapps</h1>
+  <label>Nama PT<select id="pt"></select></label>
+  <label>Tanggal<input type="date" id="tgl"></label>
+  <label>Cari pangkalan<input id="q" placeholder="Ketik nama"></label>
+</header>
+<div id="msg"></div>
+<div class="wrap"><table>
+<thead><tr>
+<th>No</th><th class="l sticky">Nama pangkalan</th><th class="l">Nama PT</th><th>Stok awal</th><th>Total realisasi penyaluran</th><th>Total realisasi TRX MAP</th><th>Selisih</th><th>Total % penyaluran vs TRX MAP</th><th>Transaksi pengecer</th><th>Anomali / jatah konsumen</th><th>Anomali RT 5 tabung</th><th>Anomali murni</th><th>Minimal transaksi hari ini</th><th>Jadwal berikutnya</th><th>Anomali</th><th>Jadwal 2 hari lalu</th><th>Jadwal kemarin</th><th>Jadwal hari ini</th>
+</tr></thead>
+<tbody id="tb"></tbody><tfoot id="tf"></tfoot>
+</table></div>
+
+<script>
+// Isi dengan URL Web App Apps Script. Kosong = mode demo (data contoh).
+const API_URL = '';
+
+const DEMO = [
+ {nama:'AAN KARNAMAH',pt:'PT. SINARAPI JATAYU PERMAI',sa:0,pny:1680,trx:1680,jat:0,rt5:0,nxt:0,p2:0,p1:0,now:100},
+ {nama:'AHMAD RAMDAN',pt:'PT. SINARAPI JATAYU PERMAI',sa:0,pny:1000,trx:953,jat:0,rt5:0,nxt:120,p2:0,p1:0,now:120},
+ {nama:'ARIF H',pt:'PT. SINARAPI JATAYU PERMAI',sa:0,pny:560,trx:487,jat:0,rt5:0,nxt:73,p2:0,p1:0,now:100},
+ {nama:'OUTLET LPG 3 KG KDKMP ARJASARI',pt:'PT. SINARAPI JATAYU PERMAI',sa:12,pny:300,trx:278,jat:3,rt5:3,nxt:0,p2:0,p1:0,now:0}
+];
+
+const $ = id => document.getElementById(id);
+const fmt = v => v == null ? '' : v.toLocaleString('id-ID');
+const n = v => (v == null || v === '' ? null : +v);
+let data = [];
+
+function calc(r) {
+  const sa = r.sa || 0, p = n(r.pny), t = n(r.trx);
+  const sel = p != null || t != null ? sa + (p || 0) - (t || 0) : null;
+  const base = sa + (p || 0);
+  const pct = base > 0 && t != null ? t / base * 100 : null;
+  const jat = n(r.jat), rt = n(r.rt5), nxt = n(r.nxt), now = n(r.now);
+  return { ...r, sel, pct,
+    mur: jat != null || rt != null ? (jat || 0) - (rt || 0) : null,
+    min: now != null ? Math.round(now * 0.96) : null,
+    ano: sel != null || nxt != null ? (sel || 0) + (nxt || 0) : null };
+}
+
+// 0-70 merah, 71-96 kuning, 96-100 hijau (gradasi)
+function color(p) {
+  if (p == null) return '';
+  if (p < 71) return 'background:#e53935;color:#fff';
+  if (p < 96) return 'background:#ffeb3b;color:#000';
+  const t = Math.min(1, (p - 96) / 4);
+  return `background:hsl(120 70% ${72 - t * 27}%);color:#000`;
+}
+
+function render() {
+  const q = $('q').value.trim().toLowerCase();
+  const rows = data.map(calc).filter(r => r.nama.toLowerCase().includes(q));
+  $('tb').innerHTML = rows.map((r, i) => {
+    const pk = r.pct == null ? '' : r.pct.toFixed(2).replace('.', ',') + '%';
+    return `<tr><td class="dim">${i + 1}</td><td class="l sticky">${r.nama}</td><td class="l dim">${r.pt}</td>
+<td>${fmt(r.sa)}</td><td>${fmt(r.pny)}</td><td>${fmt(r.trx)}</td>
+<td style="${r.sel ? color(r.pct) : ''}">${fmt(r.sel)}</td><td style="${color(r.pct)}">${pk}</td>
+<td>${r.pengecer > 0 ? `<span class="badge">${r.pengecer} Transaksi Pengecer</span>` : ''}</td>
+<td>${fmt(r.jat)}</td><td>${fmt(r.rt5)}</td><td>${fmt(r.mur)}</td><td>${fmt(r.min)}</td>
+<td>${fmt(r.nxt)}</td><td>${fmt(r.ano)}</td><td>${fmt(r.p2)}</td><td>${fmt(r.p1)}</td><td>${fmt(r.now)}</td></tr>`;
+  }).join('');
+  const s = k => rows.reduce((a, r) => a + (n(r[k]) || 0), 0);
+  const pny = s('pny'), trx = s('trx'), pct = pny > 0 ? trx / pny * 100 : null;
+  $('tf').innerHTML = `<tr><td></td><td class="l sticky">TOTAL</td><td></td><td>${fmt(s('sa'))}</td><td>${fmt(pny)}</td><td>${fmt(trx)}</td>
+<td style="${s('sel') ? color(pct) : ''}">${fmt(s('sel'))}</td><td style="${color(pct)}">${pct == null ? '' : pct.toFixed(2).replace('.', ',') + '%'}</td>
+<td></td><td>${fmt(s('jat'))}</td><td>${fmt(s('rt5'))}</td><td>${fmt(s('mur'))}</td><td>${fmt(s('min'))}</td><td>${fmt(s('nxt'))}</td><td>${fmt(s('ano'))}</td><td>${fmt(s('p2'))}</td><td>${fmt(s('p1'))}</td><td>${fmt(s('now'))}</td></tr>`;
+}
+
+async function api(params) {
+  const r = await fetch(API_URL + '?' + new URLSearchParams(params));
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+async function load() {
+  if (!API_URL) { data = DEMO; $('msg').textContent = 'Mode demo: isi API_URL dengan alamat Web App Apps Script untuk data asli.'; return render(); }
+  $('msg').textContent = 'Memuat data…';
+  try {
+    data = await api({ pt: $('pt').value, tgl: $('tgl').value });
+    $('msg').textContent = data.length ? '' : 'Tidak ada pangkalan untuk PT ini.';
+    render();
+  } catch (e) { $('msg').textContent = 'Gagal memuat data: ' + e.message + '. Cek URL Web App dan akses "Anyone".'; }
+}
+
+(async function init() {
+  const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  $('tgl').value = d.toISOString().slice(0, 10);
+  let pts = ['PT. SINARAPI JATAYU PERMAI'];
+  if (API_URL) { try { pts = await api({ action: 'pt' }); } catch (e) { $('msg').textContent = 'Gagal memuat daftar PT: ' + e.message; } }
+  $('pt').innerHTML = pts.map(p => `<option>${p}</option>`).join('');
+  try { const s = localStorage.getItem('pt'); if (s && pts.includes(s)) $('pt').value = s; } catch (e) {}
+  $('pt').onchange = () => { try { localStorage.setItem('pt', $('pt').value); } catch (e) {} load(); };
+  $('tgl').onchange = load;
+  $('q').oninput = render;
+  load();
+})();
+</script>
+</body>
+</html>

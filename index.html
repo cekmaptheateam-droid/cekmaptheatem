@@ -89,7 +89,7 @@ details summary{cursor:pointer;color:var(--brand2);font-weight:600;font-size:12p
 
 <script>
 // Isi dengan URL Web App Apps Script. Kosong = mode demo (data contoh).
-const API_URL = 'https://script.google.com/macros/s/AKfycbzhCMWjDcLZPqwxW-QnpqnNJvgfuhEjGLzfVoFSZzhvcRlzfmBlgq5h0fnqT3ya-9pe/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzbR0Qevo3vP-3x1aWrHU2gLzByc3LgzfTaWJG6CZe6Sbz8EUmvNJz28GSCaUeiG4RU/exec';
 
 const DEMO = [
  {nama:'AAN KARNAMAH',pt:'PT. SINARAPI JATAYU PERMAI',sa:0,pny:1680,trx:1680,jat:0,rt5:0,nxt:0,p2:0,p1:0,now:100},
@@ -217,8 +217,9 @@ async function load() {
     data = res.rows;
     const miss = Object.values(res.found).filter(v => v < 0).length;
     if (!data.length) say('Tidak ada pangkalan untuk PT ini.', true);
-    else if (res.stale) say('Sheet stok, penyaluran, dan TRX MAP untuk tanggal ini tidak ditemukan, jadi memakai data hari ini. Hanya jadwal yang mengikuti tanggal.', true);
+    else if (res.stale) say('Sheet penyaluran (SIMELON) untuk tanggal ini tidak ditemukan, jadi penyaluran memakai data hari ini. Sheet terkait yang terdeteksi: ' + ((res.sheets || []).slice(0, 15).join(', ') || 'tidak ada') + '.', true);
     else if (miss) say(`Kolom jadwal untuk ${miss} tanggal tidak ditemukan di baris 3 MASTER_SA.`, true);
+    else if (res.trxDays === 0) say('Kolom tanggal bulan ini tidak ditemukan di CEK_MAP_TODAY, jadi TRX MAP memakai kolom total.', true);
     else say('');
     render();
   } catch (e) { say('Gagal memuat data: ' + e.message + '. Cek URL Web App dan akses "Anyone".', true); }

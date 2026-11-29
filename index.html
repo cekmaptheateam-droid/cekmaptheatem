@@ -4,48 +4,92 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Persentase MAP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <style>
-:root{--bg:#f4f6f5;--card:#fff;--ink:#14231c;--mute:#5d6b64;--line:#d5ddd9;--head:#0f3d2e;--headink:#fff;--accent:#0f3d2e}
-@media (prefers-color-scheme:dark){:root{--bg:#0e1512;--card:#17201b;--ink:#e6efe9;--mute:#97a69d;--line:#2b3a32;--head:#1f5a44;--accent:#6fcf9f}}
+:root{--bg:#eaf0ed;--panel:#fff;--ink:#0f241b;--mute:#5a6c63;--line:#dbe5e0;--brand:#0b3d2e;--brand2:#17795a;--hov:#f1f7f4}
+@media (prefers-color-scheme:dark){:root{--bg:#0b120f;--panel:#141d18;--ink:#e5efe9;--mute:#93a59b;--line:#25332b;--brand:#0f4a38;--brand2:#4fc596;--hov:#1a2620}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "IBM Plex Sans","Segoe UI",system-ui,sans-serif}
-header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;padding:16px 20px;background:var(--card);border-bottom:1px solid var(--line)}
-h1{margin:0;font-size:20px;font-weight:600;flex:1 1 220px}
-label{display:flex;flex-direction:column;gap:4px;color:var(--mute);font-size:12px}
-select,input{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);min-width:150px}
-select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-#msg{padding:10px 20px;color:var(--mute)}
-.wrap{overflow:auto;max-height:calc(100vh - 130px);margin:12px 20px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.top{background:linear-gradient(135deg,var(--brand),#146c4e);color:#fff;padding:22px 24px 64px}
+.top h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.2px}
+.top p{margin:4px 0 0;opacity:.8;font-size:13px}
+main{max-width:1500px;margin:-44px auto 40px;padding:0 16px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 6px 24px rgb(0 0 0/.08)}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute);font-weight:500;flex:1 1 170px}
+select,input{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--brand2);outline-offset:2px}
+.btn{font:inherit;font-weight:600;padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn:hover{filter:brightness(1.08)}
+#msg{margin:12px 2px 0;color:var(--mute);font-size:13px}
+#msg.warn{color:#9a5b00;background:#fff4d6;padding:8px 12px;border-radius:8px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.kpi span{display:block;font-size:12px;color:var(--mute);font-weight:500}
+.kpi b{font-size:22px;font-weight:700}
+.bar{display:block;height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}
+.bar u{display:block;height:100%}
+.wrap{overflow:auto;max-height:calc(100vh - 140px);background:var(--panel);border:1px solid var(--line);border-radius:12px}
 table{border-collapse:separate;border-spacing:0;width:100%;white-space:nowrap}
-th{position:sticky;top:0;z-index:2;background:var(--head);color:var(--headink);font-weight:600;font-size:12px;padding:8px 10px;text-align:center;white-space:normal;min-width:72px}
-td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:right}
-td.l,th.l{text-align:left}
-tbody tr:hover td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
-.sticky{position:sticky;left:0;background:var(--card);z-index:1}
-th.sticky{z-index:3;background:var(--head)}
-tfoot td{position:sticky;bottom:0;background:var(--card);font-weight:600;border-top:2px solid var(--head)}
+th{position:sticky;top:0;z-index:2;background:var(--brand);color:#fff;font-weight:600;font-size:12px;padding:10px;text-align:center;white-space:normal;min-width:76px}
+td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right}
+.l{text-align:left}.dim{color:var(--mute)}
+td a{color:var(--ink);text-decoration:underline dotted var(--brand2);text-underline-offset:3px}
+td a:hover{color:var(--brand2)}
+.sk{position:sticky;left:0;background:var(--panel);z-index:1}
+th.sk{z-index:3;background:var(--brand)}
+tbody tr:hover td{background:var(--hov)}
+tbody tr:hover td.sk{background:var(--hov)}
+td.p{font-weight:700;text-align:center}
+tfoot td{position:sticky;bottom:0;background:var(--panel);font-weight:700;border-top:2px solid var(--brand)}
 .badge{background:#1565c0;color:#fff;border-radius:4px;padding:1px 6px;font-size:11px}
-.dim{color:var(--mute)}
+.cards{display:none;gap:10px;grid-template-columns:1fr}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ct{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:600}
+.ct a{color:var(--ink);text-decoration:underline dotted var(--brand2);text-underline-offset:3px}
+.pill{border-radius:20px;padding:2px 10px;font-weight:700;font-size:12px;white-space:nowrap}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}
+.st div,.ex div{display:flex;flex-direction:column}
+dt{font-size:11px;color:var(--mute)}dd{margin:0;font-weight:600}
+dl{margin:0}
+details summary{cursor:pointer;color:var(--brand2);font-weight:600;font-size:12px;padding:6px 0}
+.ex{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding-top:6px;border-top:1px solid var(--line)}
+@media (max-width:760px){
+ .top{padding:18px 16px 56px}.top h1{font-size:18px}
+ .kpis{grid-template-columns:repeat(2,1fr)}.kpi b{font-size:18px}
+ .wrap{display:none}.cards{display:grid}
+ .btn{flex:1}
+}
 </style>
 </head>
 <body>
-<header>
-  <h1>Rekap persentase Merchantapps</h1>
-  <label>Nama PT<select id="pt"></select></label>
-  <label>Tanggal<input type="date" id="tgl"></label>
-  <label>Cari pangkalan<input id="q" placeholder="Ketik nama"></label>
-</header>
-<div id="msg"></div>
-<div class="wrap"><table>
-<thead><tr>
-<th>No</th><th class="l sticky">Nama pangkalan</th><th class="l">Nama PT</th><th>Stok awal</th><th>Total realisasi penyaluran</th><th>Total realisasi TRX MAP</th><th>Selisih</th><th>Total % penyaluran vs TRX MAP</th><th>Transaksi pengecer</th><th>Anomali / jatah konsumen</th><th>Anomali RT 5 tabung</th><th>Anomali murni</th><th>Minimal transaksi hari ini</th><th>Jadwal berikutnya</th><th>Anomali</th><th>Jadwal 2 hari lalu</th><th>Jadwal kemarin</th><th>Jadwal hari ini</th>
-</tr></thead>
-<tbody id="tb"></tbody><tfoot id="tf"></tfoot>
-</table></div>
+<div class="top"><h1>Rekap persentase Merchantapps</h1><p id="sub">Subsidi Tepat</p></div>
+<main>
+  <div class="ctl">
+    <label>Nama PT<select id="pt"></select></label>
+    <label>Tanggal<input type="date" id="tgl"></label>
+    <label>Cari pangkalan<input id="q" placeholder="Ketik nama pangkalan"></label>
+    <button class="btn" id="re">Muat ulang</button>
+    <button class="btn pri" id="dl">Unduh PDF</button>
+  </div>
+  <div id="msg"></div>
+  <div class="kpis" id="k"></div>
+  <div class="wrap"><table>
+    <thead><tr>
+      <th>No</th><th class="l sk">Nama pangkalan</th><th class="l">Nama PT</th><th>Stok awal</th><th>Total realisasi penyaluran</th><th>Total realisasi TRX MAP</th><th>Selisih</th><th>Total % penyaluran vs TRX MAP</th><th>Transaksi pengecer</th><th>Anomali / jatah konsumen</th><th>Anomali RT 5 tabung</th><th>Anomali murni</th><th>Minimal transaksi hari ini</th><th>Jadwal berikutnya</th><th>Anomali</th><th>Jadwal 2 hari lalu</th><th>Jadwal kemarin</th><th>Jadwal hari ini</th>
+    </tr></thead>
+    <tbody id="tb"></tbody><tfoot id="tf"></tfoot>
+  </table></div>
+  <div class="cards" id="cd"></div>
+</main>
 
 <script>
 // Isi dengan URL Web App Apps Script. Kosong = mode demo (data contoh).
-const API_URL = 'https://script.google.com/macros/s/AKfycbztHNWL_nK3n3grapSW18uAiuhKnTuw_FeopxDhlJ3HWmG2Vnx57yNHQuFOZ-gLrAlS/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzhCMWjDcLZPqwxW-QnpqnNJvgfuhEjGLzfVoFSZzhvcRlzfmBlgq5h0fnqT3ya-9pe/exec';
 
 const DEMO = [
  {nama:'AAN KARNAMAH',pt:'PT. SINARAPI JATAYU PERMAI',sa:0,pny:1680,trx:1680,jat:0,rt5:0,nxt:0,p2:0,p1:0,now:100},
@@ -55,9 +99,11 @@ const DEMO = [
 ];
 
 const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = v => v == null ? '' : v.toLocaleString('id-ID');
 const n = v => (v == null || v === '' ? null : +v);
-let data = [];
+const pS = p => p == null ? '' : p.toFixed(2).replace('.', ',') + '%';
+let data = [], stale = false;
 
 function calc(r) {
   const sa = r.sa || 0, p = n(r.pny), t = n(r.trx);
@@ -71,32 +117,89 @@ function calc(r) {
     ano: sel != null || nxt != null ? (sel || 0) + (nxt || 0) : null };
 }
 
-// 0-70 merah, 71-96 kuning, 96-100 hijau (gradasi)
-function color(p) {
-  if (p == null) return '';
-  if (p < 71) return 'background:#e53935;color:#fff';
-  if (p < 96) return 'background:#ffeb3b;color:#000';
+// 0-70 merah, 71-96 kuning, 96-100 hijau bergradasi. Hasil: [warna latar rgb, warna teks rgb]
+function tone(p) {
+  if (p == null) return null;
+  if (p < 71) return [[229,57,53],[255,255,255]];
+  if (p < 96) return [[255,235,59],[0,0,0]];
   const t = Math.min(1, (p - 96) / 4);
-  return `background:hsl(120 70% ${72 - t * 27}%);color:#000`;
+  return [[Math.round(150 - t * 150), Math.round(230 - t * 30), Math.round(150 - t * 70)],[0,0,0]];
 }
+const st = p => { const t = tone(p); return t ? `background:rgb(${t[0]});color:rgb(${t[1]})` : ''; };
+
+function totals(rows) {
+  const s = k => rows.reduce((a, r) => a + (n(r[k]) || 0), 0);
+  const pny = s('pny'), trx = s('trx');
+  return { sa: s('sa'), pny, trx, sel: s('sel'), pct: pny > 0 ? trx / pny * 100 : null,
+    jat: s('jat'), rt5: s('rt5'), mur: s('mur'), min: s('min'), nxt: s('nxt'), ano: s('ano'), p2: s('p2'), p1: s('p1'), now: s('now') };
+}
+
+const nm = r => r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener" title="Buka spreadsheet">${esc(r.nama)}</a>` : esc(r.nama);
+const tglLong = () => new Date($('tgl').value + 'T00:00:00').toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
 
 function render() {
   const q = $('q').value.trim().toLowerCase();
   const rows = data.map(calc).filter(r => r.nama.toLowerCase().includes(q));
-  $('tb').innerHTML = rows.map((r, i) => {
-    const pk = r.pct == null ? '' : r.pct.toFixed(2).replace('.', ',') + '%';
-    return `<tr><td class="dim">${i + 1}</td><td class="l sticky">${r.nama}</td><td class="l dim">${r.pt}</td>
+  const T = totals(rows);
+  $('sub').textContent = ($('pt').value || 'Subsidi Tepat') + ' · ' + tglLong();
+
+  const bg = (tone(T.pct) || [[200,200,200]])[0];
+  $('k').innerHTML = [['Penyaluran', fmt(T.pny)], ['TRX MAP', fmt(T.trx)], ['Selisih', fmt(T.sel)]]
+    .map(([a, b]) => `<div class="kpi"><span>${a}</span><b>${b}</b></div>`).join('')
+    + `<div class="kpi"><span>Persentase</span><b>${pS(T.pct) || '–'}</b><i class="bar"><u style="width:${Math.min(100, T.pct || 0)}%;background:rgb(${bg})"></u></i></div>`;
+
+  $('tb').innerHTML = rows.map((r, i) => `<tr><td class="dim">${i + 1}</td><td class="l sk">${nm(r)}</td><td class="l dim">${esc(r.pt)}</td>
 <td>${fmt(r.sa)}</td><td>${fmt(r.pny)}</td><td>${fmt(r.trx)}</td>
-<td style="${r.sel ? color(r.pct) : ''}">${fmt(r.sel)}</td><td style="${color(r.pct)}">${pk}</td>
+<td style="${r.sel ? st(r.pct) : ''}">${fmt(r.sel)}</td><td class="p" style="${st(r.pct)}">${pS(r.pct)}</td>
 <td>${r.pengecer > 0 ? `<span class="badge">${r.pengecer} Transaksi Pengecer</span>` : ''}</td>
 <td>${fmt(r.jat)}</td><td>${fmt(r.rt5)}</td><td>${fmt(r.mur)}</td><td>${fmt(r.min)}</td>
-<td>${fmt(r.nxt)}</td><td>${fmt(r.ano)}</td><td>${fmt(r.p2)}</td><td>${fmt(r.p1)}</td><td>${fmt(r.now)}</td></tr>`;
+<td>${fmt(r.nxt)}</td><td>${fmt(r.ano)}</td><td>${fmt(r.p2)}</td><td>${fmt(r.p1)}</td><td>${fmt(r.now)}</td></tr>`).join('');
+  $('tf').innerHTML = `<tr><td></td><td class="l sk">TOTAL</td><td></td><td>${fmt(T.sa)}</td><td>${fmt(T.pny)}</td><td>${fmt(T.trx)}</td>
+<td style="${T.sel ? st(T.pct) : ''}">${fmt(T.sel)}</td><td class="p" style="${st(T.pct)}">${pS(T.pct)}</td>
+<td></td><td>${fmt(T.jat)}</td><td>${fmt(T.rt5)}</td><td>${fmt(T.mur)}</td><td>${fmt(T.min)}</td><td>${fmt(T.nxt)}</td><td>${fmt(T.ano)}</td><td>${fmt(T.p2)}</td><td>${fmt(T.p1)}</td><td>${fmt(T.now)}</td></tr>`;
+
+  const dv = (a, b) => `<div><dt>${a}</dt><dd>${b == null || b === '' ? '–' : b}</dd></div>`;
+  $('cd').innerHTML = rows.map(r => {
+    const b = (tone(r.pct) || [[200,200,200]])[0];
+    return `<article class="card"><div class="ct">${nm(r)}<span class="pill" style="${st(r.pct)}">${pS(r.pct) || '–'}</span></div>
+<i class="bar"><u style="width:${Math.min(100, r.pct || 0)}%;background:rgb(${b})"></u></i>
+<dl class="st">${dv('Penyaluran', fmt(r.pny))}${dv('TRX MAP', fmt(r.trx))}${dv('Selisih', fmt(r.sel))}</dl>
+<details><summary>Anomali dan jadwal</summary><dl class="ex">${dv('Stok awal', fmt(r.sa))}${dv('Transaksi pengecer', r.pengecer > 0 ? r.pengecer : '')}${dv('Anomali / jatah', fmt(r.jat))}${dv('Anomali RT 5', fmt(r.rt5))}${dv('Anomali murni', fmt(r.mur))}${dv('Minimal transaksi', fmt(r.min))}${dv('Jadwal berikutnya', fmt(r.nxt))}${dv('Anomali', fmt(r.ano))}${dv('Jadwal 2 hari lalu', fmt(r.p2))}${dv('Jadwal kemarin', fmt(r.p1))}${dv('Jadwal hari ini', fmt(r.now))}</dl></details></article>`;
   }).join('');
-  const s = k => rows.reduce((a, r) => a + (n(r[k]) || 0), 0);
-  const pny = s('pny'), trx = s('trx'), pct = pny > 0 ? trx / pny * 100 : null;
-  $('tf').innerHTML = `<tr><td></td><td class="l sticky">TOTAL</td><td></td><td>${fmt(s('sa'))}</td><td>${fmt(pny)}</td><td>${fmt(trx)}</td>
-<td style="${s('sel') ? color(pct) : ''}">${fmt(s('sel'))}</td><td style="${color(pct)}">${pct == null ? '' : pct.toFixed(2).replace('.', ',') + '%'}</td>
-<td></td><td>${fmt(s('jat'))}</td><td>${fmt(s('rt5'))}</td><td>${fmt(s('mur'))}</td><td>${fmt(s('min'))}</td><td>${fmt(s('nxt'))}</td><td>${fmt(s('ano'))}</td><td>${fmt(s('p2'))}</td><td>${fmt(s('p1'))}</td><td>${fmt(s('now'))}</td></tr>`;
+}
+
+function pdf() {
+  const J = window.jspdf;
+  if (!J || !J.jsPDF) { alert('Library PDF belum termuat. Cek koneksi internet lalu coba lagi.'); return; }
+  const rows = data.map(calc), T = totals(rows), pt = $('pt').value;
+  const doc = new J.jsPDF({ unit: 'pt', format: 'a4' }), W = doc.internal.pageSize.getWidth();
+  doc.setFont('times', 'bold'); doc.setFontSize(13);
+  doc.text('REKAP PERSENTASE MERCHANTAPPS SUBSIDI TEPAT', W / 2, 40, { align: 'center' });
+  doc.setFillColor(0, 230, 0); doc.rect(40, 50, W - 80, 22, 'F');
+  doc.setFontSize(12); doc.text(pt, W / 2, 65, { align: 'center' });
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(8);
+  doc.text('Tanggal Hari Ini:  ' + tglLong(), 40, 90);
+  doc.autoTable({
+    startY: 98, margin: { left: 40, right: 40 }, theme: 'grid',
+    head: [['No', 'NAMA PANGKALAN', 'NAMA PT', 'STOK AWAL', 'TOTAL REALISASI PENYALURAN', 'TOTAL REALISASI TRX MAP', 'SELISIH', 'TOTAL % PENYALURAN VS TRX MAP']],
+    body: rows.map((r, i) => [i + 1, r.nama, r.pt, fmt(r.sa), fmt(r.pny), fmt(r.trx), fmt(r.sel), pS(r.pct)]),
+    foot: [['', 'TOTAL', pt, fmt(T.sa), fmt(T.pny), fmt(T.trx), fmt(T.sel), pS(T.pct)]],
+    showFoot: 'lastPage',
+    styles: { font: 'helvetica', fontSize: 7, cellPadding: 2.5, lineColor: [0, 0, 0], lineWidth: 0.4, textColor: 0, valign: 'middle' },
+    headStyles: { fillColor: [232, 232, 232], textColor: 0, halign: 'center', fontStyle: 'bold' },
+    footStyles: { fillColor: [255, 255, 255], textColor: 0, fontStyle: 'bold' },
+    columnStyles: { 0: { halign: 'right', cellWidth: 22 }, 1: { cellWidth: 110 }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' }, 6: { halign: 'right' }, 7: { halign: 'right' } },
+    didParseCell(h) {
+      const c = h.column.index;
+      if (c !== 6 && c !== 7) return;
+      let pct = null;
+      if (h.section === 'body') { const r = rows[h.row.index]; pct = r.pct; if (c === 6 && !r.sel) return; }
+      else if (h.section === 'foot') { pct = T.pct; if (c === 6 && !T.sel) return; }
+      const t = tone(pct);
+      if (t) { h.cell.styles.fillColor = t[0]; h.cell.styles.textColor = t[1]; if (c === 7) h.cell.styles.fontStyle = 'bold'; }
+    }
+  });
+  doc.save(`Persentase-MAP_${pt.replace(/[^\w]+/g, '_')}_${$('tgl').value}.pdf`);
 }
 
 async function api(params) {
@@ -104,27 +207,32 @@ async function api(params) {
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return r.json();
 }
+function say(t, warn) { const m = $('msg'); m.textContent = t; m.className = warn ? 'warn' : ''; }
 
 async function load() {
-  if (!API_URL) { data = DEMO; $('msg').textContent = 'Mode demo: isi API_URL dengan alamat Web App Apps Script untuk data asli.'; return render(); }
-  $('msg').textContent = 'Memuat data…';
+  if (!API_URL) { data = DEMO; say('Mode demo: isi API_URL dengan alamat Web App Apps Script untuk data asli.', true); return render(); }
+  say('Memuat data…');
   try {
-    data = await api({ pt: $('pt').value, tgl: $('tgl').value });
-    $('msg').textContent = data.length ? '' : 'Tidak ada pangkalan untuk PT ini.';
+    const res = await api({ pt: $('pt').value, tgl: $('tgl').value });
+    data = res.rows;
+    const miss = Object.values(res.found).filter(v => v < 0).length;
+    if (!data.length) say('Tidak ada pangkalan untuk PT ini.', true);
+    else if (res.stale) say('Sheet stok, penyaluran, dan TRX MAP untuk tanggal ini tidak ditemukan, jadi memakai data hari ini. Hanya jadwal yang mengikuti tanggal.', true);
+    else if (miss) say(`Kolom jadwal untuk ${miss} tanggal tidak ditemukan di baris 3 MASTER_SA.`, true);
+    else say('');
     render();
-  } catch (e) { $('msg').textContent = 'Gagal memuat data: ' + e.message + '. Cek URL Web App dan akses "Anyone".'; }
+  } catch (e) { say('Gagal memuat data: ' + e.message + '. Cek URL Web App dan akses "Anyone".', true); }
 }
 
 (async function init() {
   const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
   $('tgl').value = d.toISOString().slice(0, 10);
   let pts = ['PT. SINARAPI JATAYU PERMAI'];
-  if (API_URL) { try { pts = await api({ action: 'pt' }); } catch (e) { $('msg').textContent = 'Gagal memuat daftar PT: ' + e.message; } }
-  $('pt').innerHTML = pts.map(p => `<option>${p}</option>`).join('');
+  if (API_URL) { try { pts = await api({ action: 'pt' }); } catch (e) { say('Gagal memuat daftar PT: ' + e.message, true); } }
+  $('pt').innerHTML = pts.map(p => `<option>${esc(p)}</option>`).join('');
   try { const s = localStorage.getItem('pt'); if (s && pts.includes(s)) $('pt').value = s; } catch (e) {}
   $('pt').onchange = () => { try { localStorage.setItem('pt', $('pt').value); } catch (e) {} load(); };
-  $('tgl').onchange = load;
-  $('q').oninput = render;
+  $('tgl').onchange = load; $('re').onclick = load; $('dl').onclick = pdf; $('q').oninput = render;
   load();
 })();
 </script>
